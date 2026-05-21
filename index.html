@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weardesignsbyluasey — Premium African Fashion</title>
+<meta name="description" content="Luxury-ready pieces crafted for confident women who command attention effortlessly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ─── DESIGN TOKENS ─────────────────────────────── */
+:root {
+  --ink:        #0a0906;
+  --surface:    #0f0e0b;
+  --card:       #141210;
+  --border:     rgba(212,175,55,0.18);
+  --gold:       #c9a84c;
+  --gold-light: #e8c96a;
+  --gold-dim:   rgba(201,168,76,0.55);
+  --champagne:  #f5e6c8;
+  --white:      #faf8f4;
+  --muted:      rgba(250,248,244,0.5);
+  --subtle:     rgba(250,248,244,0.15);
+  --r:          2px;
+}
+
+/* ─── RESET ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--ink);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; width: 100%; }
+
+/* ─── GRAIN OVERLAY ──────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+}
+
+/* ─── SCROLLBAR ──────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 99px; }
+
+/* ─── ENTRANCE ANIMATIONS ────────────────────────── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes shimmer  { 0%,100%{ opacity:.7; } 50%{ opacity:1; } }
+@keyframes float    { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+@keyframes lineGrow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes spin     { to { transform:rotate(360deg); } }
+@keyframes glowPulse{ 0%,100%{ box-shadow:0 0 24px rgba(201,168,76,.25); } 50%{ box-shadow:0 0 48px rgba(201,168,76,.5); } }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .22s; }
+.reveal-delay-3 { transition-delay: .34s; }
+.reveal-delay-4 { transition-delay: .46s; }
+
+/* ─── LOADER ──────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px;
+  transition: opacity .6s ease, visibility .6s;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(18px,5vw,26px);
+  font-weight: 300;
+  letter-spacing: .35em;
+  color: var(--champagne);
+  animation: shimmer 1.6s ease infinite;
+}
+.loader-bar {
+  width: 120px; height: 1px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.loader-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  animation: lineGrow 1.4s cubic-bezier(.65,0,.35,1) forwards;
+}
+
+/* ─── NAV ─────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(10,9,6,.92) 0%, transparent 100%);
+  backdrop-filter: blur(2px);
+  transition: background .4s;
+}
+nav.scrolled {
+  background: rgba(10,9,6,.96);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.nav-logo span {
+  color: var(--gold);
+}
+.nav-cta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  padding: 8px 18px;
+  border-radius: 1px;
+  transition: all .3s;
+}
+.nav-cta:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ─── HERO ────────────────────────────────────────── */
+#hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 30%, rgba(201,168,76,.08) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 80% at 20% 70%, rgba(201,168,76,.05) 0%, transparent 60%),
+    linear-gradient(160deg, #1a1710 0%, #0a0906 45%, #0d0c0a 100%);
+}
+
+/* Decorative geometric */
+.hero-geo {
+  position: absolute; z-index: 1;
+  border: 1px solid rgba(201,168,76,.12);
+}
+.hero-geo-1 {
+  width: 340px; height: 340px;
+  top: -60px; right: -80px;
+  border-radius: 50%;
+  animation: float 7s ease-in-out infinite;
+}
+.hero-geo-2 {
+  width: 180px; height: 180px;
+  bottom: 30%; left: -50px;
+  transform: rotate(45deg);
+  animation: float 9s ease-in-out infinite reverse;
+}
+.hero-geo-3 {
+  width: 60px; height: 60px;
+  top: 25%; left: 20%;
+  transform: rotate(45deg);
+  border-color: rgba(201,168,76,.25);
+  animation: spin 20s linear infinite;
+}
+
+/* Fashion illustration canvas */
+.hero-visual {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 0;
+  opacity: .9;
+}
+
+/* ─── SVG FASHION FIGURE ─────────────────────────── */
+.fashion-figure-wrap {
+  position: absolute;
+  right: -20px; bottom: 0;
+  width: min(340px, 58vw);
+  opacity: .85;
+  filter: drop-shadow(0 0 60px rgba(201,168,76,.18));
+}
+
+.hero-content {
+  position: relative; z-index: 10;
+  padding: 0 28px 60px;
+  max-width: 540px;
+  animation: fadeUp .9s .5s cubic-bezier(.22,1,.36,1) both;
+}
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.hero-eyebrow-line {
+  width: 32px; height: 1px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: lineGrow .8s .8s ease both;
+}
+.hero-eyebrow-text {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  animation: fadeIn .8s 1s ease both;
+}
+.hero-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 9vw, 62px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  color: var(--white);
+  margin-bottom: 18px;
+}
+.hero-headline em {
+  font-style: italic;
+  color: var(--champagne);
+}
+.hero-sub {
+  font-size: clamp(12px, 3.2vw, 14px);
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 320px;
+  margin-bottom: 36px;
+  letter-spacing: .03em;
+}
+.hero-btns {
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+.btn-primary {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: 15px 32px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--ink);
+  border-radius: var(--r);
+  transition: all .35s cubic-bezier(.22,1,.36,1);
+  animation: glowPulse 3s ease infinite;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  opacity: 0;
+  transition: opacity .3s;
+}
+.btn-primary:hover::after { opacity: 1; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,168,76,.4); }
+.btn-primary span { position: relative; z-index: 1; }
+
+.btn-secondary {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: 15px 28px;
+  border: 1px solid var(--border);
+  color: var(--champagne);
+  border-radius: var(--r);
+  display: flex; align-items: center; gap: 10px;
+  transition: all .3s;
+  background: rgba(201,168,76,.04);
+  backdrop-filter: blur(8px);
+}
+.btn-secondary:hover {
+  border-color: var(--gold-dim);
+  background: rgba(201,168,76,.1);
+  transform: translateY(-2px);
+}
+.btn-secondary .wa-icon {
+  width: 16px; height: 16px;
+  fill: #25D366;
+  flex-shrink: 0;
+}
+
+/* hero scroll hint */
+.hero-scroll {
+  position: absolute; bottom: 28px; right: 28px; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.hero-scroll span {
+  font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--subtle); writing-mode: vertical-rl;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold-dim), transparent);
+  animation: float 2s ease-in-out infinite;
+}
+
+/* ─── MARQUEE STRIP ──────────────────────────────── */
+.marquee-wrap {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: 14px 0;
+  background: rgba(201,168,76,.03);
+}
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marqueeMove 22s linear infinite;
+  gap: 0;
+}
+@keyframes marqueeMove { to { transform: translateX(-50%); } }
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 20px;
+  padding: 0 28px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.marquee-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: .5;
+}
+
+/* ─── SECTION HEADER ─────────────────────────────── */
+.section-header {
+  text-align: center;
+  padding: 80px 28px 48px;
+}
+.section-eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .35em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 16px;
+}
+.eyebrow-dash { width: 24px; height: 1px; background: var(--gold); }
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+.section-title em { font-style: italic; color: var(--champagne); }
+.section-sub {
+  font-size: 13px; font-weight: 300;
+  color: var(--muted); line-height: 1.7; letter-spacing: .03em;
+  max-width: 340px; margin: 0 auto;
+}
+
+/* ─── PRODUCT GRID ───────────────────────────────── */
+.collection-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 0 16px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+@media (min-width: 700px) {
+  .collection-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 28px 100px; }
+}
+
+.product-card {
+  position: relative;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s;
+  cursor: pointer;
+  group: true;
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(201,168,76,.25);
+}
+.product-card:hover .card-img-inner { transform: scale(1.06); }
+.product-card:hover .card-overlay { opacity: 1; }
+.product-card:hover .card-cta { opacity: 1; transform: translateY(0); }
+
+.card-img {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  position: relative;
+}
+.card-img-inner {
+  width: 100%; height: 100%;
+  transition: transform .7s cubic-bezier(.22,1,.36,1);
+}
+/* SVG Fashion Illustrations for cards */
+.card-img-inner svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,9,6,.85) 0%, rgba(10,9,6,.2) 50%, transparent 100%);
+  opacity: .6;
+  transition: opacity .4s;
+}
+.card-badge {
+  position: absolute; top: 12px; left: 12px;
+  font-size: 8px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 4px 10px; border-radius: 1px;
+}
+.card-body {
+  padding: 16px 14px 18px;
+}
+.card-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+.card-desc {
+  font-size: 10px; font-weight: 300; letter-spacing: .06em;
+  color: var(--muted); line-height: 1.6;
+  margin-bottom: 10px;
+}
+.card-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; font-weight: 500;
+  color: var(--gold-light);
+  margin-bottom: 14px;
+}
+.card-cta {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 9px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--ink);
+  border-radius: 1px;
+  transition: all .35s cubic-bezier(.22,1,.36,1);
+  opacity: .88;
+  transform: translateY(4px);
+}
+.card-cta:hover {
+  box-shadow: 0 8px 30px rgba(201,168,76,.45);
+  transform: translateY(0) !important;
+  opacity: 1;
+}
+.card-cta svg { width: 12px; height: 12px; fill: var(--ink); flex-shrink: 0; }
+
+/* ─── BRAND STORY SECTION ────────────────────────── */
+#story {
+  padding: 80px 28px;
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.story-ornament {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 80px; line-height: 1;
+  color: rgba(201,168,76,.15);
+  margin-bottom: -24px;
+  font-style: italic;
+  user-select: none;
+}
+.story-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 5.5vw, 30px);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--champagne);
+  font-style: italic;
+  margin-bottom: 24px;
+  position: relative;
+}
+.story-body {
+  font-size: 13px; font-weight: 300; line-height: 1.85;
+  color: var(--muted); letter-spacing: .03em;
+  margin-bottom: 36px;
+}
+.story-divider {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin: 36px 0;
+}
+.story-divider-line { flex: 1; height: 1px; background: var(--border); max-width: 80px; }
+.story-divider-icon { color: var(--gold); font-size: 16px; }
+
+/* ─── STATS STRIP ────────────────────────────────── */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(201,168,76,.03);
+}
+.stat-item {
+  padding: 32px 20px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(28px, 7vw, 42px);
+  font-weight: 300;
+  color: var(--gold-light);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-label {
+  font-size: 9px; font-weight: 600; letter-spacing: .25em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+/* ─── CTA SECTION ────────────────────────────────── */
+#cta {
+  padding: 100px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#cta::before {
+  content: '';
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,.07) 0%, transparent 70%);
+}
+.cta-inner { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+.cta-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(30px, 8vw, 50px);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+.cta-title em { font-style: italic; color: var(--gold-light); }
+.cta-sub {
+  font-size: 13px; font-weight: 300; line-height: 1.75;
+  color: var(--muted); letter-spacing: .03em;
+  margin-bottom: 36px;
+}
+.cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn-wa-large {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  padding: 18px 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--ink);
+  border-radius: 1px;
+  transition: all .35s cubic-bezier(.22,1,.36,1);
+  animation: glowPulse 3s 1s ease infinite;
+}
+.btn-wa-large:hover { transform: translateY(-3px); box-shadow: 0 16px 50px rgba(201,168,76,.45); }
+.btn-wa-large svg { width: 18px; height: 18px; fill: var(--ink); }
+.btn-outline-large {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  padding: 18px 32px;
+  border: 1px solid var(--border);
+  color: var(--champagne);
+  border-radius: 1px;
+  transition: all .3s;
+  background: rgba(201,168,76,.04);
+}
+.btn-outline-large:hover { border-color: var(--gold-dim); background: rgba(201,168,76,.1); transform: translateY(-2px); }
+
+/* ─── FOOTER ──────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 28px 32px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 300; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--champagne);
+}
+.footer-logo span { color: var(--gold); }
+.footer-tagline {
+  font-size: 10px; font-weight: 400; letter-spacing: .25em;
+  text-transform: uppercase; color: var(--muted);
+}
+.footer-social {
+  display: flex; gap: 20px;
+}
+.footer-social a {
+  font-size: 10px; font-weight: 600; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+  transition: color .2s;
+}
+.footer-social a:hover { color: var(--gold); }
+.footer-copy {
+  font-size: 10px; color: rgba(250,248,244,.2); letter-spacing: .1em;
+}
+.footer-gold-line {
+  width: 40px; height: 1px; background: var(--gold); margin: 0 auto;
+}
+
+/* ─── GLASS FLOATING BUTTON ──────────────────────── */
+.float-wa {
+  position: fixed; bottom: 28px; right: 22px; z-index: 200;
+  width: 54px; height: 54px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(37,211,102,.4);
+  transition: all .3s;
+  animation: float 3s ease-in-out infinite;
+}
+.float-wa:hover {
+  transform: scale(1.1) translateY(-4px);
+  box-shadow: 0 16px 48px rgba(37,211,102,.55);
+}
+.float-wa svg { width: 26px; height: 26px; fill: #fff; }
+.float-wa-pulse {
+  position: absolute; inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(37,211,102,.4);
+  animation: float 2s ease-in-out infinite;
+}
+
+/* ─── RESPONSIVE ──────────────────────────────────── */
+@media (min-width: 768px) {
+  .hero-content { padding: 0 60px 80px; }
+  nav { padding: 24px 60px; }
+  #story { padding: 100px 60px; }
+  #cta { padding: 120px 60px; }
+  footer { padding: 60px; flex-direction: row; justify-content: space-between; text-align: left; }
+}
+
+/* ─── PRODUCT CARD ILLUSTRATIONS ─────────────────── */
+/* Using luxury gradient backgrounds as editorial fashion cards */
+.card-bg-1 { background: linear-gradient(160deg, #2a1f14 0%, #1a1208 40%, #251a10 100%); }
+.card-bg-2 { background: linear-gradient(160deg, #121a1f 0%, #0a1218 40%, #0f1820 100%); }
+.card-bg-3 { background: linear-gradient(160deg, #0f1a14 0%, #0a160d 40%, #0d1a10 100%); }
+.card-bg-4 { background: linear-gradient(160deg, #1a1218 0%, #150e14 40%, #1d1220 100%); }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">WEARDESIGNSBYLUASEY</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I%27d%20love%20to%20explore%20your%20collection." target="_blank" class="float-wa" aria-label="Chat on WhatsApp">
+  <div class="float-wa-pulse"></div>
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Wear<span>Designs</span>ByLuasey</div>
+  <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I%20want%20to%20place%20an%20order." target="_blank" class="nav-cta">Order Now</a>
+</nav>
+
+<!-- ═══ HERO ══════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-geo hero-geo-1"></div>
+  <div class="hero-geo hero-geo-2"></div>
+  <div class="hero-geo hero-geo-3"></div>
+
+  <!-- Cinematic Fashion Figure -->
+  <div class="fashion-figure-wrap">
+    <svg viewBox="0 0 320 680" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a0693a"/>
+          <stop offset="100%" stop-color="#7a4e28"/>
+        </linearGradient>
+        <linearGradient id="gownGrad" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%" stop-color="#c9a84c"/>
+          <stop offset="30%" stop-color="#8a6f2e"/>
+          <stop offset="70%" stop-color="#3a2c10"/>
+          <stop offset="100%" stop-color="#1a1208"/>
+        </linearGradient>
+        <linearGradient id="gownHighlight" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(201,168,76,0)" />
+          <stop offset="40%" stop-color="rgba(232,201,106,0.25)"/>
+          <stop offset="100%" stop-color="rgba(201,168,76,0)"/>
+        </linearGradient>
+        <linearGradient id="ankaraFab" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c9a84c"/>
+          <stop offset="50%" stop-color="#2d5a3d"/>
+          <stop offset="100%" stop-color="#8B1a1a"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="30%" r="50%">
+          <stop offset="0%" stop-color="rgba(201,168,76,0.15)"/>
+          <stop offset="100%" stop-color="rgba(201,168,76,0)"/>
+        </radialGradient>
+        <filter id="softBlur">
+          <feGaussianBlur stdDeviation="1"/>
+        </filter>
+        <pattern id="ankaraPat" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect width="20" height="20" fill="#1a4a2e"/>
+          <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity=".7"/>
+          <circle cx="15" cy="15" r="3" fill="#c9a84c" opacity=".7"/>
+          <circle cx="5" cy="15" r="2" fill="#8B1a1a" opacity=".8"/>
+          <circle cx="15" cy="5" r="2" fill="#8B1a1a" opacity=".8"/>
+          <path d="M0 10 L10 0 L20 10 L10 20 Z" fill="none" stroke="rgba(201,168,76,0.3)" stroke-width=".5"/>
+        </pattern>
+        <clipPath id="figureClip">
+          <rect x="0" y="0" width="320" height="680"/>
+        </clipPath>
+      </defs>
+
+      <!-- Ambient glow behind figure -->
+      <ellipse cx="160" cy="400" rx="160" ry="300" fill="url(#glow)"/>
+
+      <!-- Shadow / ground -->
+      <ellipse cx="155" cy="665" rx="80" ry="10" fill="rgba(0,0,0,0.4)" filter="url(#softBlur)"/>
+
+      <!-- ── GOWN / SKIRT ── -->
+      <!-- Main gown body -->
+      <path d="M95 240 Q80 300 60 380 Q40 460 30 540 Q20 610 35 660 L280 660 Q290 610 278 540 Q265 460 248 380 Q230 300 220 240 Z" fill="url(#gownGrad)"/>
+      <!-- Ankara pattern overlay on skirt -->
+      <path d="M95 240 Q80 300 60 380 Q40 460 30 540 Q20 610 35 660 L280 660 Q290 610 278 540 Q265 460 248 380 Q230 300 220 240 Z" fill="url(#ankaraPat)" opacity=".55"/>
+      <!-- Gown highlight -->
+      <path d="M95 240 Q80 300 60 380 Q40 460 30 540 Q20 610 35 660 L280 660 Q290 610 278 540 Q265 460 248 380 Q230 300 220 240 Z" fill="url(#gownHighlight)"/>
+      <!-- Front fold / drape line -->
+      <path d="M158 250 Q145 360 140 460 Q136 540 142 640" stroke="rgba(201,168,76,0.3)" stroke-width="1.5" fill="none"/>
+      <path d="M162 250 Q175 360 178 460 Q182 540 175 640" stroke="rgba(201,168,76,0.2)" stroke-width="1" fill="none"/>
+      <!-- Gold hem detail -->
+      <path d="M35 655 Q157 645 280 655" stroke="#c9a84c" stroke-width="2" fill="none" opacity=".6"/>
+      <path d="M38 650 Q157 640 277 650" stroke="rgba(201,168,76,0.3)" stroke-width="1" fill="none"/>
+
+      <!-- ── BODICE ── -->
+      <path d="M100 180 Q90 210 90 240 L220 240 Q220 210 208 180 Q185 165 155 162 Q125 162 100 180 Z" fill="#7a4e28"/>
+      <!-- Bodice ankara fabric -->
+      <path d="M100 180 Q90 210 90 240 L220 240 Q220 210 208 180 Q185 165 155 162 Q125 162 100 180 Z" fill="url(#ankaraPat)" opacity=".6"/>
+      <!-- Neckline detail -->
+      <path d="M115 178 Q155 190 195 178" stroke="#c9a84c" stroke-width="1.5" fill="none" opacity=".7"/>
+      <!-- Gold waistband -->
+      <rect x="88" y="232" width="134" height="12" rx="2" fill="#c9a84c" opacity=".75"/>
+      <!-- Waistband detail line -->
+      <line x1="95" y1="238" x2="225" y2="238" stroke="rgba(255,255,255,0.2)" stroke-width=".5"/>
+
+      <!-- ── ARMS ── -->
+      <!-- Right arm (viewer left) -->
+      <path d="M100 178 Q70 200 55 240 Q48 265 52 280" stroke="#8a5c32" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path d="M100 178 Q70 200 55 240 Q48 265 52 280" stroke="url(#skinGrad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+      <!-- Right hand -->
+      <ellipse cx="52" cy="285" rx="11" ry="14" fill="#7a4e28"/>
+      <!-- Left arm -->
+      <path d="M208 178 Q238 200 253 240 Q260 265 256 280" stroke="#8a5c32" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path d="M208 178 Q238 200 253 240 Q260 265 256 280" stroke="url(#skinGrad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+      <!-- Left hand -->
+      <ellipse cx="256" cy="285" rx="11" ry="14" fill="#7a4e28"/>
+
+      <!-- ── NECK ── -->
+      <rect x="145" y="140" width="26" height="30" rx="12" fill="url(#skinGrad)"/>
+
+      <!-- ── HEAD ── -->
+      <ellipse cx="158" cy="120" rx="44" ry="52" fill="url(#skinGrad)"/>
+      <!-- Ear left -->
+      <ellipse cx="114" cy="122" rx="7" ry="10" fill="#7a4e28"/>
+      <!-- Ear right -->
+      <ellipse cx="202" cy="122" rx="7" ry="10" fill="#7a4e28"/>
+      <!-- Gold ear jewelry -->
+      <circle cx="114" cy="126" r="4" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+      <circle cx="202" cy="126" r="4" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+      <!-- Drop earring left -->
+      <line x1="114" y1="130" x2="114" y2="144" stroke="#c9a84c" stroke-width="1"/>
+      <circle cx="114" cy="147" r="3" fill="#c9a84c"/>
+      <!-- Drop earring right -->
+      <line x1="202" y1="130" x2="202" y2="144" stroke="#c9a84c" stroke-width="1"/>
+      <circle cx="202" cy="147" r="3" fill="#c9a84c"/>
+
+      <!-- Face features (stylised/abstract) -->
+      <ellipse cx="144" cy="118" rx="6" ry="7" fill="#3d1e08"/>
+      <ellipse cx="172" cy="118" rx="6" ry="7" fill="#3d1e08"/>
+      <!-- Eye shine -->
+      <circle cx="146" cy="116" r="1.5" fill="rgba(255,255,255,0.6)"/>
+      <circle cx="174" cy="116" r="1.5" fill="rgba(255,255,255,0.6)"/>
+      <!-- Eyebrows -->
+      <path d="M136 108 Q144 104 152 107" stroke="#3d1e08" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M164 107 Q172 104 180 108" stroke="#3d1e08" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Nose (minimal) -->
+      <path d="M155 124 Q152 130 155 133 Q158 135 161 133 Q164 130 161 124" fill="none" stroke="rgba(80,40,10,.4)" stroke-width="1"/>
+      <!-- Lips -->
+      <path d="M146 142 Q158 148 170 142" fill="#8B3a3a" stroke="none"/>
+      <path d="M148 142 Q158 145 168 142 Q158 139 148 142 Z" fill="#a04545"/>
+      <!-- Gold necklace -->
+      <path d="M120 165 Q158 175 196 165" stroke="#c9a84c" stroke-width="2" fill="none" opacity=".8"/>
+      <circle cx="158" cy="176" r="4" fill="#c9a84c" opacity=".9"/>
+
+      <!-- ── HEAD WRAP / GèLè ── -->
+      <path d="M116 90 Q118 50 158 42 Q198 50 200 90 Q196 72 158 68 Q120 72 116 90 Z" fill="#8B1a1a"/>
+      <path d="M116 90 Q118 50 158 42 Q198 50 200 90 Q196 72 158 68 Q120 72 116 90 Z" fill="url(#ankaraPat)" opacity=".7"/>
+      <!-- Gele top knot -->
+      <path d="M134 46 Q158 28 182 46 Q195 36 195 26 Q174 8 158 6 Q142 8 121 26 Q121 36 134 46 Z" fill="#c9a84c" opacity=".85"/>
+      <!-- Gele gold accent -->
+      <path d="M135 46 Q158 30 181 46" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none"/>
+      <!-- Forehead highlight -->
+      <ellipse cx="158" cy="96" rx="30" ry="8" fill="rgba(255,255,255,0.04)"/>
+    </svg>
+  </div>
+
+  <!-- Hero Text Content -->
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">African Luxury Fashion</span>
+    </div>
+    <h1 class="hero-headline">
+      Premium African<br>Fashion, <em>Engineered</em><br>for Modern Elegance.
+    </h1>
+    <p class="hero-sub">
+      Luxury-ready pieces crafted for confident women who command attention effortlessly.
+    </p>
+    <div class="hero-btns">
+      <a href="#collection" class="btn-primary">
+        <span>Explore Collection</span>
+      </a>
+      <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I%27d%20like%20to%20order." target="_blank" class="btn-secondary">
+        <svg class="wa-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Order via WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══ MARQUEE ════════════════════════════════════════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <!-- doubled for seamless loop -->
+    <span class="marquee-item">Premium Craftsmanship<span class="marquee-dot"></span></span>
+    <span class="marquee-item">African Luxury<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Made-to-Order<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Bespoke Designs<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Modern Elegance<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Weardesignsbyluasey<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Premium Craftsmanship<span class="marquee-dot"></span></span>
+    <span class="marquee-item">African Luxury<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Made-to-Order<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Bespoke Designs<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Modern Elegance<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Weardesignsbyluasey<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ═══ COLLECTION ════════════════════════════════════ -->
+<section id="collection">
+  <div class="section-header reveal">
+    <div class="section-eyebrow">
+      <span class="eyebrow-dash"></span>
+      Featured Collection
+      <span class="eyebrow-dash"></span>
+    </div>
+    <h2 class="section-title">The <em>Signature</em> Pieces</h2>
+    <p class="section-sub">Each piece is a conversation between heritage and haute couture — designed to be unforgettable.</p>
+  </div>
+
+  <div class="collection-grid">
+
+    <!-- Card 1 -->
+    <div class="product-card reveal reveal-delay-1">
+      <div class="card-img card-bg-1">
+        <div class="card-img-inner">
+          <img src="img/20260521_121344.png" alt="Royal Ankara Set" style="width:100%;height:100%;object-fit:cover;">
+            <defs>
+              <pattern id="p1" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+                <rect width="16" height="16" fill="#1a3a28"/>
+                <circle cx="4" cy="4" r="2.5" fill="#c9a84c" opacity=".8"/>
+                <circle cx="12" cy="12" r="2.5" fill="#c9a84c" opacity=".8"/>
+                <circle cx="4" cy="12" r="1.5" fill="#8B1a1a" opacity=".9"/>
+                <circle cx="12" cy="4" r="1.5" fill="#8B1a1a" opacity=".9"/>
+                <path d="M0 8 L8 0 L16 8 L8 16Z" fill="none" stroke="rgba(201,168,76,.25)" stroke-width=".5"/>
+              </pattern>
+              <linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2a1f14"/>
+                <stop offset="100%" stop-color="#0a0906"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="320" fill="url(#sg1)"/>
+            <!-- figure outline -->
+            <ellipse cx="120" cy="70" rx="30" ry="36" fill="#8a5c32"/>
+            <rect x="108" y="100" width="24" height="20" rx="10" fill="#8a5c32"/>
+            <!-- traditional set top -->
+            <path d="M75 120 Q75 170 80 210 L160 210 Q165 170 165 120 Q145 108 120 106 Q95 108 75 120Z" fill="url(#p1)"/>
+            <!-- skirt / wrap -->
+            <path d="M78 208 Q60 270 58 320 L182 320 Q180 270 162 208Z" fill="#c9a84c" opacity=".9"/>
+            <path d="M78 208 Q60 270 58 320 L182 320 Q180 270 162 208Z" fill="url(#p1)" opacity=".5"/>
+            <!-- Arms -->
+            <path d="M76 122 Q50 155 46 185" stroke="#8a5c32" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M164 122 Q190 155 194 185" stroke="#8a5c32" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Gold details -->
+            <path d="M78 210 L162 210" stroke="#c9a84c" stroke-width="3"/>
+            <path d="M120 106 L120 65" stroke="#c9a84c" stroke-width="1" opacity=".3"/>
+            <!-- Gele -->
+            <path d="M92 58 Q92 28 120 24 Q148 28 148 58 Q145 42 120 40 Q95 42 92 58Z" fill="#8B1a1a"/>
+            <path d="M92 58 Q92 28 120 24 Q148 28 148 58 Q145 42 120 40 Q95 42 92 58Z" fill="url(#p1)" opacity=".7"/>
+            <path d="M100 28 Q120 16 140 28 Q145 20 140 12 Q125 4 120 3 Q115 4 100 12 Q95 20 100 28Z" fill="#c9a84c" opacity=".9"/>
+          </svg>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="card-badge">New</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Royal Ankara Set</div>
+        <div class="card-desc">Two-piece hand-crafted with rich Ankara wax prints and gold-threaded details</div>
+        <div class="card-price">From ₦85,000</div>
+        <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I'm%20interested%20in%20the%20Royal%20Ankara%20Set." target="_blank" class="card-cta">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Order via WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="product-card reveal reveal-delay-2">
+      <div class="card-img card-bg-2">
+        <div class="card-img-inner">
+          <img src="img/20260521_121458.png" alt="Royal Ankara Set" style="width:100%;height:100%;object-fit:cover;">
+            <defs>
+              <linearGradient id="sg2" x1="0" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#141a2a"/>
+                <stop offset="100%" stop-color="#080a10"/>
+              </linearGradient>
+              <linearGradient id="dg2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a1a2a"/>
+                <stop offset="50%" stop-color="#0d0d1a"/>
+                <stop offset="100%" stop-color="#06060c"/>
+              </linearGradient>
+              <radialGradient id="midglow" cx="50%" cy="35%" r="45%">
+                <stop offset="0%" stop-color="rgba(100,80,200,0.12)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+              </radialGradient>
+            </defs>
+            <rect width="240" height="320" fill="url(#sg2)"/>
+            <rect width="240" height="320" fill="url(#midglow)"/>
+            <!-- Figure -->
+            <ellipse cx="120" cy="68" rx="28" ry="34" fill="#6a3f1c"/>
+            <rect x="108" y="98" width="24" height="18" rx="9" fill="#6a3f1c"/>
+            <!-- Midnight gown — sleek column dress -->
+            <path d="M85 115 Q82 200 84 320 L156 320 Q158 200 155 115 Q140 105 120 104 Q100 105 85 115Z" fill="url(#dg2)"/>
+            <!-- Shimmer overlays -->
+            <path d="M85 115 Q82 200 84 320 L156 320 Q158 200 155 115 Q140 105 120 104 Q100 105 85 115Z" fill="none" stroke="rgba(201,168,76,0.12)" stroke-width="0.5"/>
+            <!-- Vertical sequin shimmer lines -->
+            <line x1="105" y1="115" x2="100" y2="320" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+            <line x1="120" y1="115" x2="120" y2="320" stroke="rgba(201,168,76,0.15)" stroke-width="1.5"/>
+            <line x1="135" y1="115" x2="140" y2="320" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+            <!-- Thigh slit -->
+            <path d="M120 220 L135 320 L124 320 Z" fill="url(#sg2)" opacity=".8"/>
+            <!-- Gold waist belt -->
+            <rect x="82" y="172" width="76" height="8" rx="1" fill="#c9a84c" opacity=".85"/>
+            <!-- Arms -->
+            <path d="M86 116 Q62 150 58 185" stroke="#6a3f1c" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <path d="M154 116 Q178 150 182 185" stroke="#6a3f1c" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <!-- Statement necklace -->
+            <path d="M94 108 Q120 122 146 108" stroke="#c9a84c" stroke-width="2.5" fill="none"/>
+            <circle cx="120" cy="122" r="5" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+            <!-- Deep v-neckline -->
+            <path d="M104 106 Q120 130 136 106" fill="rgba(40,30,15,.4)" stroke="rgba(201,168,76,.2)" stroke-width=".5"/>
+            <!-- Head adornment -->
+            <path d="M94 58 Q94 30 120 26 Q146 30 146 58 Q142 40 120 38 Q98 40 94 58Z" fill="#1a1a3a"/>
+            <path d="M100 30 Q120 18 140 30 Q144 22 140 14 Q124 6 120 5 Q116 6 100 14 Q96 22 100 30Z" fill="#c9a84c" opacity=".85"/>
+            <line x1="94" y1="58" x2="146" y2="58" stroke="rgba(201,168,76,.3)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="card-badge">Best Seller</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Midnight Luxe Dress</div>
+        <div class="card-desc">Column silhouette evening gown with hand-beaded detail and bold V-neckline</div>
+        <div class="card-price">From ₦120,000</div>
+        <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I'm%20interested%20in%20the%20Midnight%20Luxe%20Dress." target="_blank" class="card-cta">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Order via WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="product-card reveal reveal-delay-3">
+      <div class="card-img card-bg-3">
+        <div class="card-img-inner">
+          <img src="img/20260521_121226.png" alt="Royal Ankara Set" style="width:100%;height:100%;object-fit:cover;">
+            <defs>
+              <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0a1a10"/>
+                <stop offset="100%" stop-color="#060c08"/>
+              </linearGradient>
+              <linearGradient id="emerald1" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0%" stop-color="#1a5c30"/>
+                <stop offset="50%" stop-color="#0d3a1c"/>
+                <stop offset="100%" stop-color="#071408"/>
+              </linearGradient>
+              <pattern id="ep" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+                <rect width="12" height="12" fill="#0d3a1c"/>
+                <circle cx="3" cy="3" r="1.5" fill="#c9a84c" opacity=".6"/>
+                <circle cx="9" cy="9" r="1.5" fill="#c9a84c" opacity=".6"/>
+                <circle cx="9" cy="3" r="1" fill="#2a8a4a" opacity=".8"/>
+                <circle cx="3" cy="9" r="1" fill="#2a8a4a" opacity=".8"/>
+              </pattern>
+            </defs>
+            <rect width="240" height="320" fill="url(#sg3)"/>
+            <!-- Figure head -->
+            <ellipse cx="120" cy="66" rx="29" ry="35" fill="#7a5028"/>
+            <rect x="108" y="97" width="24" height="18" rx="9" fill="#7a5028"/>
+            <!-- Ball gown body -->
+            <path d="M88 113 Q78 165 68 240 Q55 295 60 320 L180 320 Q185 295 172 240 Q162 165 152 113 Q138 104 120 103 Q102 104 88 113Z" fill="url(#emerald1)"/>
+            <path d="M88 113 Q78 165 68 240 Q55 295 60 320 L180 320 Q185 295 172 240 Q162 165 152 113 Q138 104 120 103 Q102 104 88 113Z" fill="url(#ep)" opacity=".45"/>
+            <!-- Flared skirt bottom -->
+            <path d="M60 280 Q120 260 180 280 Q190 305 185 320 L55 320 Q50 305 60 280Z" fill="#1a5c30" opacity=".8"/>
+            <path d="M60 280 Q120 260 180 280 Q190 305 185 320 L55 320 Q50 305 60 280Z" fill="url(#ep)" opacity=".4"/>
+            <!-- Gold waist trim -->
+            <rect x="85" y="170" width="70" height="6" rx="1" fill="#c9a84c" opacity=".8"/>
+            <!-- Arms -->
+            <path d="M88 114 Q60 148 56 178" stroke="#7a5028" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <path d="M152 114 Q180 148 184 178" stroke="#7a5028" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <!-- Strapless bustier top detail -->
+            <path d="M88 113 Q120 125 152 113 Q148 108 120 106 Q92 108 88 113Z" fill="#c9a84c" opacity=".6"/>
+            <!-- Statement necklace -->
+            <path d="M96 104 Q120 116 144 104" stroke="#c9a84c" stroke-width="2" fill="none"/>
+            <!-- Head wrap emerald + gold -->
+            <path d="M93 56 Q93 28 120 24 Q147 28 147 56 Q143 40 120 38 Q97 40 93 56Z" fill="#1a5c30"/>
+            <path d="M93 56 Q93 28 120 24 Q147 28 147 56 Q143 40 120 38 Q97 40 93 56Z" fill="url(#ep)" opacity=".7"/>
+            <path d="M100 28 Q120 16 140 28 Q143 20 140 13 Q124 5 120 4 Q116 5 100 13 Q97 20 100 28Z" fill="#c9a84c" opacity=".9"/>
+          </svg>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="card-badge">Exclusive</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Emerald Statement Gown</div>
+        <div class="card-desc">Ball gown silhouette in deep emerald with gold waistband and Ankara embroidery</div>
+        <div class="card-price">From ₦180,000</div>
+        <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I'm%20interested%20in%20the%20Emerald%20Statement%20Gown." target="_blank" class="card-cta">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Inquire Size
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="product-card reveal reveal-delay-4">
+      <div class="card-img card-bg-4">
+        <div class="card-img-inner">
+          <img src="img/Screenshot_20260521_120618_Gallery.jpg.jpeg" alt="Royal Ankara Set" style="width:100%;height:100%;object-fit:cover;">
+            <defs>
+              <linearGradient id="sg4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a1020"/>
+                <stop offset="100%" stop-color="#0a0810"/>
+              </linearGradient>
+              <linearGradient id="senGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c9a84c"/>
+                <stop offset="30%" stop-color="#8a6f2e"/>
+                <stop offset="100%" stop-color="#2a2010"/>
+              </linearGradient>
+              <pattern id="sp" x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse">
+                <rect width="14" height="14" fill="#3a2a14"/>
+                <path d="M0 7 L7 0 L14 7 L7 14Z" fill="none" stroke="#c9a84c" stroke-width=".8" opacity=".6"/>
+                <circle cx="7" cy="7" r="1.5" fill="#c9a84c" opacity=".7"/>
+              </pattern>
+            </defs>
+            <rect width="240" height="320" fill="url(#sg4)"/>
+            <!-- Male senator figure -->
+            <ellipse cx="120" cy="66" rx="30" ry="36" fill="#6a4220"/>
+            <rect x="109" y="98" width="22" height="18" rx="9" fill="#6a4220"/>
+            <!-- Agbada robe / senator jacket wide shoulders -->
+            <path d="M40 115 Q50 240 55 320 L185 320 Q190 240 200 115 Q170 100 120 98 Q70 100 40 115Z" fill="url(#senGrad)"/>
+            <path d="M40 115 Q50 240 55 320 L185 320 Q190 240 200 115 Q170 100 120 98 Q70 100 40 115Z" fill="url(#sp)" opacity=".5"/>
+            <!-- Wide sleeve left -->
+            <path d="M40 115 Q15 165 8 210 Q20 215 40 205 Q50 175 60 145" fill="url(#senGrad)" stroke="none"/>
+            <path d="M40 115 Q15 165 8 210 Q20 215 40 205 Q50 175 60 145" fill="url(#sp)" opacity=".4"/>
+            <!-- Wide sleeve right -->
+            <path d="M200 115 Q225 165 232 210 Q220 215 200 205 Q190 175 180 145" fill="url(#senGrad)" stroke="none"/>
+            <path d="M200 115 Q225 165 232 210 Q220 215 200 205 Q190 175 180 145" fill="url(#sp)" opacity=".4"/>
+            <!-- Trouser legs -->
+            <rect x="85" y="240" width="30" height="80" rx="2" fill="#2a2010"/>
+            <rect x="125" y="240" width="30" height="80" rx="2" fill="#2a2010"/>
+            <!-- Senator collar embroidery -->
+            <path d="M100 100 Q120 118 140 100" fill="none" stroke="#c9a84c" stroke-width="2"/>
+            <path d="M108 98 L120 116 L132 98" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+            <!-- Cap -->
+            <ellipse cx="120" cy="52" rx="35" ry="14" fill="#c9a84c" opacity=".9"/>
+            <ellipse cx="120" cy="47" rx="32" ry="12" fill="#3a2a14"/>
+            <ellipse cx="120" cy="47" rx="32" ry="12" fill="url(#sp)" opacity=".8"/>
+            <ellipse cx="120" cy="44" rx="14" ry="6" fill="#c9a84c" opacity=".7"/>
+            <!-- Head -->
+            <ellipse cx="120" cy="78" rx="26" ry="22" fill="#6a4220"/>
+          </svg>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="card-badge">Signature</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">Luxe Senator Fit</div>
+        <div class="card-desc">Wide-sleeve Agbada set with hand-embroidered collar and matching cap in gold brocade</div>
+        <div class="card-price">From ₦95,000</div>
+        <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I'm%20interested%20in%20the%20Luxe%20Senator%20Fit." target="_blank" class="card-cta">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Order via WhatsApp
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ STATS ══════════════════════════════════════════ -->
+<div class="stats-strip reveal">
+  <div class="stat-item">
+    <div class="stat-num">500+</div>
+    <div class="stat-label">Happy Clients</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Bespoke Made</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">7+</div>
+    <div class="stat-label">Years Crafting</div>
+  </div>
+</div>
+
+<!-- ═══ BRAND STORY ════════════════════════════════════ -->
+<section id="story">
+  <div class="story-ornament reveal">"</div>
+  <p class="story-quote reveal">
+    Where African heritage meets the language of modern luxury.
+  </p>
+  <div class="story-divider reveal">
+    <div class="story-divider-line"></div>
+    <div class="story-divider-icon">✦</div>
+    <div class="story-divider-line"></div>
+  </div>
+  <p class="story-body reveal">
+    Weardesignsbyluasey was born from a deep reverence for African textile artistry and a relentless pursuit of the extraordinary. Every stitch is intentional. Every silhouette, a story. We create not just garments — but armour for the modern woman and man who steps into every room with quiet authority.
+  </p>
+  <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I'd%20like%20to%20know%20more%20about%20your%20brand." target="_blank" class="btn-secondary reveal" style="display:inline-flex;margin-top:8px;">
+    <svg class="wa-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Connect With Us
+  </a>
+</section>
+
+<!-- ═══ CTA ════════════════════════════════════════════ -->
+<section id="cta">
+  <div class="cta-inner">
+    <div class="section-eyebrow reveal" style="justify-content:center">
+      <span class="eyebrow-dash"></span>
+      Ready to Order?
+      <span class="eyebrow-dash"></span>
+    </div>
+    <h2 class="cta-title reveal">
+      Your <em>Dream Piece</em><br>Awaits You.
+    </h2>
+    <p class="cta-sub reveal">
+      Every order is made to your exact measurements. Reach us directly on WhatsApp to discuss your design, size, and delivery timeline.
+    </p>
+    <div class="cta-btns reveal">
+      <a href="https://wa.me/2349081111975?text=Hello%20Weardesignsbyluasey%2C%20I%20want%20to%20place%20a%20custom%20order." target="_blank" class="btn-wa-large">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Order via WhatsApp
+      </a>
+      <a href="#collection" class="btn-outline-large reveal">
+        View Collection
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════ -->
+<footer>
+  <div>
+    <div class="footer-logo">Wear<span>Designs</span>ByLuasey</div>
+    <div class="footer-tagline">Premium African Fashion · Made to Order</div>
+  </div>
+  <div class="footer-social">
+    <a href="#">Instagram</a>
+    <a href="#">TikTok</a>
+    <a href="https://wa.me/2349081111975" target="_blank">WhatsApp</a>
+  </div>
+  <div class="footer-copy">© 2025 Weardesignsbyluasey. All rights reserved.</div>
+</footer>
+
+<script>
+/* ─── LOADER ─────────────────────────────────────── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1600);
+});
+
+/* ─── NAV SCROLL ─────────────────────────────────── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ─── REVEAL ON SCROLL ───────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ─── SMOOTH ANCHOR ──────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+/* ─── CARD HOVER GLOW ────────────────────────────── */
+document.querySelectorAll('.product-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width  - .5) * 18;
+    const y = ((e.clientY - r.top)  / r.height - .5) * 12;
+    card.style.transform = `perspective(800px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-6px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1)';
+  });
+});
+</script>
+</body>
+</html>
